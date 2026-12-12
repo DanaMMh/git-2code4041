@@ -12,3 +12,10 @@ class EmergencyRoomPriorityQueue:
 
         # Maps patient name -> heap index
         self.patient_lookup = {}
+        
+    def swap(self, i, j):
+
+        self.heap[i], self.heap[j] = self.heap[j], self.heap[i]
+
+        self.patient_lookup[self.heap[i].name] = i
+        self.patient_lookup[self.heap[j].name] = j
