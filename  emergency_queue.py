@@ -12,10 +12,26 @@ class EmergencyRoomPriorityQueue:
 
         # Maps patient name -> heap index
         self.patient_lookup = {}
-        
+
     def swap(self, i, j):
 
         self.heap[i], self.heap[j] = self.heap[j], self.heap[i]
 
         self.patient_lookup[self.heap[i].name] = i
         self.patient_lookup[self.heap[j].name] = j
+
+    # Restores heap order after inserting a patient
+    def bubble_up(self, index):
+
+        while index > 0:
+
+            # Calculate parent node position
+            parent = (index - 1) // 2
+
+            if self.heap[index].severity > self.heap[parent].severity:
+
+                self.swap(index, parent)
+                index = parent
+
+            else:
+                break
