@@ -35,3 +35,34 @@ class EmergencyRoomPriorityQueue:
 
             else:
                 break
+
+    def bubble_down(self, index):
+
+        size = len(self.heap)
+
+        while True:
+
+            largest = index
+
+            left = 2 * index + 1
+            right = 2 * index + 2
+
+            if (
+                left < size and
+                self.heap[left].severity >
+                self.heap[largest].severity
+            ):
+                largest = left
+
+            if (
+                right < size and
+                self.heap[right].severity >
+                self.heap[largest].severity
+            ):
+                largest = right
+
+            if largest == index:
+                break
+
+            self.swap(index, largest)
+            index = largest
