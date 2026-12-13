@@ -66,3 +66,36 @@ class EmergencyRoomPriorityQueue:
 
             self.swap(index, largest)
             index = largest
+
+    def add_patient(self, name, severity):
+
+        # Handle duplicate patients
+        if name in self.patient_lookup:
+
+            index = self.patient_lookup[name]
+
+            old_severity = self.heap[index].severity
+
+            self.heap[index].severity = severity
+
+            if severity > old_severity:
+                self.bubble_up(index)
+
+            elif severity < old_severity:
+                self.bubble_down(index)
+
+            print(f"Updated {name} severity to {severity}")
+
+            return
+
+        patient = Patient(name, severity)
+
+        self.heap.append(patient)
+
+        index = len(self.heap) - 1
+
+        self.patient_lookup[name] = index
+
+        self.bubble_up(index)
+
+        print(f"Added {name} ({severity})")
