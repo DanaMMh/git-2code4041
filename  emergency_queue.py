@@ -141,4 +141,20 @@ class EmergencyRoomPriorityQueue:
 
         print()
 
+er = EmergencyRoomPriorityQueue()
+
+er.add_patient("Alex", 10)
+er.add_patient("Jordan", 7)
+er.add_patient("Sam", 4)
+
+er.display_queue()
+
+# Duplicate update
+er.add_patient("Alex", 15)
+
+er.display_queue()
+
+er.treat_next_patient()
+
+er.display_queue()
 
