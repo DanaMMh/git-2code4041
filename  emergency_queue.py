@@ -99,3 +99,45 @@ class EmergencyRoomPriorityQueue:
         self.bubble_up(index)
 
         print(f"Added {name} ({severity})")
+
+    def treat_next_patient(self):
+
+        if not self.heap:
+            print("No patients waiting.")
+            return
+
+        highest_priority = self.heap[0]
+
+        last_patient = self.heap.pop()
+
+        del self.patient_lookup[highest_priority.name]
+
+        if self.heap:
+
+            self.heap[0] = last_patient
+            self.patient_lookup[last_patient.name] = 0
+
+            self.bubble_down(0)
+
+        print(f"Treating: {highest_priority}")
+
+    def peek(self):
+
+        if not self.heap:
+            return None
+
+        return self.heap[0]
+
+    def display_queue(self):
+
+        if not self.heap:
+            print("Queue is empty.")
+            return
+
+        print("\nCurrent Queue:")
+
+        for patient in self.heap:
+            print(patient)
+
+        print()
+
