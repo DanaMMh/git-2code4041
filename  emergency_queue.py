@@ -17,7 +17,10 @@ Heap index rules (0-based):
     right child of i = 2 * i + 2
 """
  
- 
+import contextlib
+import io
+import random
+
 class Patient:
     def __init__(self, name, severity):
         self.name = name
@@ -42,7 +45,7 @@ class EmergencyRoomPriorityQueue:
         self.heap[i], self.heap[j] = self.heap[j], self.heap[i]
  
         # The lookup must be updated every time a patient moves, or it would
-        # point to stale positions.
+        # point to wrong position.
         self.patient_lookup[self.heap[i].name] = i
         self.patient_lookup[self.heap[j].name] = j
  
@@ -171,24 +174,77 @@ class EmergencyRoomPriorityQueue:
             print(patient)
         print()
 
-er = EmergencyRoomPriorityQueue()
 
-er.add_patient("Alex", 10)
-er.add_patient("Jordan", 7)
-er.add_patient("Sam", 4)
 
-er.display_queue()
+def is_valid_heap(queue):
+    """Check the max-heap rule and that the lookup dictionary matches the list."""
+    for i, patient in enumerate(queue.heap):
+        # The dictionary must point at the patient's real position.
+        if queue.patient_lookup[patient.name] != i:
+            return False
+        # Every parent must be at least as severe as its child.
+        if i > 0 and queue.heap[(i - 1) // 2].severity < patient.severity:
+            return False
+    return len(queue.patient_lookup) == len(queue.heap)
 
-# Duplicate update
-er.add_patient("Alex", 15)
 
-er.display_queue()
+def run_large_demo(num_patients=100, num_updates=30, seed=42):
+    """
+    Add 100 patients, change the severity of 30 of them, then treat everyone.
+    Checks that the heap stays valid and that patients come out most severe first.
+    """
+    rng = random.Random(seed)   # fixed seed: same example on every run
+    er = EmergencyRoomPriorityQueue()
+    names = [f"Patient {i:03d}" for i in range(num_patients)]
 
-er.treat_next_patient()
+    # add_patient prints one line per call
+    with contextlib.redirect_stdout(io.StringIO()):
+        for name in names:
+            er.add_patient(name, rng.randint(1, 100))
+        # Re-adding an existing name updates that patient's severity.
+        for _ in range(num_updates):
+            er.add_patient(rng.choice(names), rng.randint(1, 100))
 
-er.display_queue()
+    # The order we expect patients to be treated in: highest severity first.
+    expected = sorted((p.severity for p in er.heap), reverse=True)
 
-print(er.peek())
+    print(f"Large example: {len(er.heap)} patients queued after {num_updates} severity updates")
+    print()
+    print(" Heap valid:", is_valid_heap(er))
+    print()
+    treated = []
+    with contextlib.redirect_stdout(io.StringIO()):
+        while er.heap:
+            treated.append(er.peek())
+            er.treat_next_patient()
 
-print()
+    print(" \n First 5 treated:", ", ".join(str(p) for p in treated[:5]))
+    print("  \n Treated in most-severe-first order:",
+          [p.severity for p in treated] == expected)
+    print()
+
+
+
+
+if __name__ == "__main__":
+    er = EmergencyRoomPriorityQueue()
+
+    er.add_patient("Alex", 10)
+    er.add_patient("Jordan", 7)
+    er.add_patient("Sam", 4)
+
+    er.display_queue()
+
+    # Duplicate name: updates Alex instead of adding a second Alex.
+    er.add_patient("Alex", 15)
+
+    er.display_queue()
+
+    er.treat_next_patient()
+
+    er.display_queue()
+
+    # Large example: 100 patients plus 30 severity updates.
+    run_large_demo()
+
 
